@@ -4,38 +4,132 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Matching Tiles Game</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.0/css/all.min.css"
-        integrity="sha512-DxV+EoADOkOygM4IR9yXP8Sb2qwgidEmeqAEmDKIOfPRQZOWbXCzLC6vjbZyy0vPisbH2SyW27+ddLVCN+OMzQ=="
-        crossorigin="anonymous" referrerpolicy="no-referrer" />
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"
-        integrity="sha512-v2CJ7UaYy4JwqLDIrZUI/4hqeoQieOmAZNXBeQyjo21dadnwR+8ZaIJVT8EE2iyI61OV8e6M8PP2/4hpQINQ/g=="
-        crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-
+    <title>ISTE Tile Match - Memory Arcade</title>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+
     <style>
         :root {
-            --dark-blue: #0A1128;
-            --light-blue: #00B4D8;
-            --red: #D90429;
-            --white: #F1F1F1;
+            --bg-dark: #070b14;
+            --neon-cyan: #00f0ff;
+            --neon-purple: #8b5cf6;
+            --neon-pink: #ec4899;
+            --neon-gold: #f59e0b;
+            --neon-red: #ef4444;
+            --neon-green: #10b981;
+            --glass-bg: rgba(15, 23, 42, 0.75);
+            --glass-border: rgba(255, 255, 255, 0.12);
+        }
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
         }
 
         body {
-            font-family: 'Inter', sans-serif;
-            background-color: var(--dark-blue);
-            transition: background-color 0.5s ease;
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--bg-dark);
+            color: #f8fafc;
+            overflow-x: hidden;
+            min-h: 100vh;
         }
 
-
-        .emergency-border {
-            border-color: var(--red);
-            transition: border-color 0.5s ease;
+        .font-mono-space {
+            font-family: 'Space Grotesk', monospace;
         }
 
+        /* Background Particle Canvas */
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* FX Particle Canvas */
+        #fx-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 40;
+            pointer-events: none;
+        }
+
+        /* Glass Container Styling */
+        .glass-panel {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        }
+
+        .glass-button {
+            background: linear-gradient(135deg, rgba(0, 240, 255, 0.15) 0%, rgba(139, 92, 246, 0.25) 100%);
+            border: 1px solid rgba(0, 240, 255, 0.3);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .glass-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: 0.5s;
+        }
+
+        .glass-button:hover::before {
+            left: 100%;
+        }
+
+        .glass-button:hover {
+            transform: translateY(-2px);
+            border-color: var(--neon-cyan);
+            box-shadow: 0 0 20px rgba(0, 240, 255, 0.4), 0 0 40px rgba(139, 92, 246, 0.2);
+        }
+
+        .glass-button:active {
+            transform: translateY(1px);
+        }
+
+        /* Emergency Red Pulse Glow */
+        .emergency-glow {
+            border-color: rgba(239, 68, 68, 0.8) !important;
+            box-shadow: 0 0 25px rgba(239, 68, 68, 0.5), inset 0 0 15px rgba(239, 68, 68, 0.3) !important;
+            animation: emergencyPulse 1s infinite alternate;
+        }
+
+        @keyframes emergencyPulse {
+            0% {
+                box-shadow: 0 0 15px rgba(239, 68, 68, 0.4);
+            }
+            100% {
+                box-shadow: 0 0 35px rgba(239, 68, 68, 0.8);
+            }
+        }
+
+        /* 3D Tile Card Styling */
         .tile-card {
-            perspective: 1200px;
+            perspective: 1000px;
+            height: 100%;
+            min-height: 90px;
         }
 
         .tile-card-inner {
@@ -43,18 +137,19 @@
             width: 100%;
             height: 100%;
             transform-style: preserve-3d;
-            transition: transform 0.9s cubic-bezier(0.77, 0, 0.175, 1),
-                box-shadow 0.4s ease;
-            will-change: transform, box-shadow;
+            transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
+            will-change: transform;
+            border-radius: 0.85rem;
         }
 
+        .tile-card:hover .tile-card-inner:not(.is-flipped) {
+            transform: translateY(-4px) rotateX(4deg) rotateY(6deg);
+            box-shadow: 0 12px 24px rgba(0, 240, 255, 0.3);
+        }
 
         .tile-card.is-flipped .tile-card-inner {
-            transform: rotateY(180deg) scale(1.02);
-            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
-            animation: flip-bounce 0.9s cubic-bezier(0.77, 0, 0.175, 1);
+            transform: rotateY(180deg);
         }
-
 
         .card-face {
             position: absolute;
@@ -62,391 +157,581 @@
             display: flex;
             justify-content: center;
             align-items: center;
-            font-size: 2rem;
-            border-radius: 0.75rem;
+            border-radius: 0.85rem;
             backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
             overflow: hidden;
-            transition: box-shadow 0.3s ease;
         }
 
-
+        /* Front Card (Logo Side) */
         .card-front {
-            background-image: url("pics/istelogo.jpg");
-            background-size: 60%;
-            background-repeat: no-repeat;
-            background-position: center;
-            border-radius: 0.75rem;
-            box-shadow: 0 4px 12px rgba(92, 58, 58, 0.3);
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
-            background-color: black;
+            background-color: #0b1329;
+            background-image: radial-gradient(circle at center, rgba(0, 240, 255, 0.1) 0%, transparent 70%);
+            border: 1px solid rgba(0, 240, 255, 0.3);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5), inset 0 0 12px rgba(0, 240, 255, 0.1);
+            position: relative;
         }
 
-        .card-front:hover {
-            transform: scale(1.05);
-            box-shadow: 0 8px 24px rgba(0, 180, 216, 0.6);
+        .card-front-img {
+            max-width: 65%;
+            max-height: 65%;
+            object-fit: contain;
+            filter: drop-shadow(0 0 8px rgba(0, 240, 255, 0.4));
+            transition: transform 0.3s ease;
         }
 
-        .card-front::before {
-            content: "";
+        .tile-card:hover .card-front-img {
+            transform: scale(1.1);
+        }
+
+        .card-front::after {
+            content: '';
             position: absolute;
-            top: 0;
-            left: -75%;
-            width: 50%;
-            height: 100%;
-            background: linear-gradient(120deg,
-                    transparent 0%,
-                    rgba(255, 255, 255, 0.5) 50%,
-                    transparent 100%);
-            transform: skewX(-25deg);
-            pointer-events: none;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent 45%, rgba(255, 255, 255, 0.15) 50%, transparent 55%);
+            transform: rotate(30deg);
+            transition: 0.6s;
+            opacity: 0;
         }
 
-
-        .card-front:hover::before {
-            animation: shine 0.7s ease forwards;
+        .tile-card:hover .card-front::after {
+            opacity: 1;
+            transform: rotate(30deg) translate(20%, 20%);
         }
 
-
-        .tile-card.is-flipped .card-front::before {
-            animation: shine 0.7s ease forwards;
-        }
-
+        /* Back Card (Icon Side) */
         .card-back {
-            background: #1e40af;
-            color: white;
+            background: linear-gradient(135deg, #1e1b4b 0%, #0f172a 100%);
+            border: 1px solid rgba(139, 92, 246, 0.5);
             transform: rotateY(180deg);
-            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.25);
+            box-shadow: 0 8px 25px rgba(139, 92, 246, 0.3);
+            font-size: 2.5rem;
         }
 
-        @keyframes flip-bounce {
+        /* Card Match & Wrong Animations */
+        @keyframes matchPop {
             0% {
-                transform: rotateY(0) scale(1);
-            }
-
-            85% {
-                transform: rotateY(180deg) scale(1.05);
-            }
-
-            100% {
                 transform: rotateY(180deg) scale(1);
             }
-        }
-
-        @keyframes shine {
-            0% {
-                left: -75%;
-            }
-
-            100% {
-                left: 125%;
-            }
-        }
-
-
-        @keyframes wrong-animation {
-
-            0%,
-            100% {
-                transform: translateX(0);
-            }
-
-            25% {
-                transform: translateX(-6px);
-            }
-
             50% {
-                transform: translateX(6px);
+                transform: rotateY(180deg) scale(1.15);
+                box-shadow: 0 0 35px var(--neon-cyan);
             }
-
-            75% {
-                transform: translateX(-6px);
-            }
-        }
-
-        @keyframes match-animation {
-            0% {
-                transform: scale(1);
-            }
-
-            50% {
-                transform: scale(1.1);
-            }
-
             100% {
-                transform: scale(1);
-            }
-        }
-
-
-        @keyframes fadeOut {
-            0% {
-                opacity: 1;
-                transform: scale(1);
-            }
-
-            100% {
+                transform: rotateY(180deg) scale(0);
                 opacity: 0;
-                transform: scale(0.85);
             }
         }
 
-        .tile-card.fade-out {
-            animation: fadeOut 0.6s forwards;
+        .tile-card.matched .tile-card-inner {
+            animation: matchPop 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
             pointer-events: none;
         }
 
+        @keyframes wrongShake {
+            0%, 100% { transform: rotateY(180deg) translateX(0); }
+            20% { transform: rotateY(180deg) translateX(-10px) rotateZ(-3deg); }
+            40% { transform: rotateY(180deg) translateX(10px) rotateZ(3deg); }
+            60% { transform: rotateY(180deg) translateX(-8px) rotateZ(-2deg); }
+            80% { transform: rotateY(180deg) translateX(8px) rotateZ(2deg); }
+        }
 
-        @keyframes pulse {
+        .tile-card.wrong .card-back {
+            border-color: var(--neon-red);
+            box-shadow: 0 0 25px var(--neon-red);
+        }
 
-            0%,
-            100% {
-                transform: scale(1);
-                opacity: 1;
-            }
+        .tile-card.wrong .tile-card-inner {
+            animation: wrongShake 0.5s ease-in-out;
+        }
 
-            50% {
-                transform: scale(1.2);
-                opacity: 0.5;
-            }
+        /* Heart Loss Animation */
+        @keyframes heartShatter {
+            0% { transform: scale(1); filter: drop-shadow(0 0 8px red); }
+            50% { transform: scale(1.4) rotate(15deg); color: #ef4444; }
+            100% { transform: scale(0.7); opacity: 0.3; color: #475569; }
         }
 
         .heart-lost {
-            animation: pulse 0.5s ease-in-out forwards;
+            animation: heartShatter 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
         }
 
-        .analog-timer {
+        /* Combo Badge Floating Animation */
+        @keyframes comboFloat {
+            0% { transform: translate(-50%, 0) scale(0.5); opacity: 0; }
+            50% { transform: translate(-50%, -20px) scale(1.2); opacity: 1; }
+            100% { transform: translate(-50%, -40px) scale(1); opacity: 0; }
+        }
+
+        .combo-badge-anim {
+            animation: comboFloat 1.2s ease-out forwards;
+        }
+
+        /* Circular Timer Ring */
+        .timer-ring {
             transform: rotate(-90deg);
+            transform-origin: 50% 50%;
+        }
+
+        .timer-ring-circle {
+            transition: stroke-dashoffset 0.3s linear, stroke 0.3s ease;
+        }
+
+        /* Glowing text gradient */
+        .text-gradient-cyan {
+            background: linear-gradient(135deg, #00f0ff 0%, #7000ff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .text-gradient-gold {
+            background: linear-gradient(135deg, #f59e0b 0%, #ef4444 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
         }
     </style>
 </head>
 
-<body class="bg-gray-900 flex justify-center items-center min-h-screen text-white text-center transition-colors">
+<body class="flex justify-center items-center min-h-screen p-3 sm:p-6 relative">
 
-    <div
-        class="container relative w-[95%] max-w-[600px] p-5 rounded-2xl shadow-xl bg-gray-800 bg-opacity-30 flex flex-col gap-5 border-2 border-blue-400">
-        <!-- Start Screen -->
-        <div id="game-start-screen"
-            class="absolute inset-0 bg-gray-900 bg-opacity-95 z-20 flex flex-col justify-center items-center rounded-2xl transition-opacity duration-500">
-            <h2 class="text-3xl sm:text-4xl font-bold mb-4">Memory Match</h2>
-            <p class="text-lg sm:text-xl text-gray-300 mb-6">Can you find all the matching pairs?</p>
-            <button id="start-btn"
-                class="btn px-6 py-3 text-lg font-semibold rounded-lg shadow-md bg-blue-500 text-white hover:bg-blue-600 transition-colors transform hover:scale-105 active:scale-95">Play
-                Game</button>
-        </div>
+    <!-- Interactive Background & FX Canvases -->
+    <canvas id="bg-canvas"></canvas>
+    <canvas id="fx-canvas"></canvas>
 
-
-        <div id="game-over-screen"
-            class="absolute inset-0 bg-gray-900 bg-opacity-95 z-20 flex flex-col justify-center items-center rounded-2xl transition-opacity duration-500 opacity-0 pointer-events-none">
-            <h2 id="game-over-title" class="text-3xl sm:text-4xl font-bold mb-4">Game Over!</h2>
-            <p id="game-over-message" class="text-lg sm:text-xl text-gray-300 mb-6"></p>
-            <button id="restart-btn"
-                class="btn px-6 py-3 text-lg font-semibold rounded-lg shadow-md bg-blue-500 text-white hover:bg-blue-600 transition-colors transform hover:scale-105 active:scale-95">Play
-                Again</button>
-        </div>
-
-
-        <div id="game-info"
-            class="flex justify-between items-center h-16 p-3 rounded-lg bg-gray-700 bg-opacity-30 border border-blue-400">
-            <div id="lives-container" class="flex gap-2 text-2xl text-red-500">
-                <i class="fas fa-heart heart"></i>
-                <i class="fas fa-heart heart"></i>
-                <i class="fas fa-heart heart"></i>
-                <i class="fas fa-heart heart"></i>
-                <i class="fas fa-heart heart"></i>
-            </div>
+    <!-- Main Game Container Panel -->
+    <div class="glass-panel relative w-full max-w-[680px] p-4 sm:p-6 rounded-3xl flex flex-col gap-4 sm:gap-6 z-10 transition-all duration-500">
+        
+        <!-- HEADER BAR: Title, Controls & Audio Mute -->
+        <div class="flex justify-between items-center pb-2 border-b border-slate-700/50">
             <div class="flex items-center gap-3">
-                <div id="analog-timer" class="w-10 h-10 rounded-full border-2 border-blue-400 relative"></div>
-                <div id="timer-text" class="text-xl font-mono min-w-[50px] text-right">01:00</div>
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-cyan-500 to-purple-600 flex items-center justify-center shadow-lg shadow-cyan-500/20">
+                    <i class="fas fa-layer-group text-white text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-extrabold tracking-wide text-white flex items-center gap-2">
+                        ISTE <span class="text-gradient-cyan">TILE MATCH</span>
+                    </h1>
+                    <p class="text-xs text-slate-400 font-medium">Cyber Memory Challenge</p>
+                </div>
+            </div>
+
+            <!-- Header Action Controls -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <button id="sound-btn" title="Toggle Sound"
+                    class="w-10 h-10 rounded-xl bg-slate-800/80 hover:bg-slate-700 border border-slate-700 text-cyan-400 flex items-center justify-center transition-all hover:scale-105 active:scale-95 shadow-md">
+                    <i id="sound-icon" class="fas fa-volume-up text-base"></i>
+                </button>
+                <div id="high-score-badge" class="px-3 py-1.5 rounded-xl bg-purple-950/60 border border-purple-500/40 text-purple-300 text-xs font-semibold flex items-center gap-1.5 shadow-sm">
+                    <i class="fas fa-trophy text-amber-400"></i>
+                    <span>BEST: <span id="high-score-text" class="font-mono-space text-white">0</span></span>
+                </div>
             </div>
         </div>
 
-        <div id="game-board"
-            class="grid grid-cols-4 gap-3 p-3 rounded-lg min-h-[400px] border border-blue-400 bg-gray-700 bg-opacity-30">
+        <!-- HUD DASHBOARD: Lives, Timer, Score, Combo & Flips -->
+        <div id="game-info" class="glass-panel p-3 sm:p-4 rounded-2xl flex flex-wrap justify-between items-center gap-3 transition-all duration-300">
+            
+            <!-- Lives Display -->
+            <div class="flex flex-col gap-1">
+                <span class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">LIVES</span>
+                <div id="lives-container" class="flex gap-1.5 text-xl text-red-500">
+                    <i class="fas fa-heart heart drop-shadow-[0_0_8px_rgba(239,68,68,0.6)]"></i>
+                    <i class="fas fa-heart heart drop-shadow-[0_0_8px_rgba(239,68,68,0.6)]"></i>
+                    <i class="fas fa-heart heart drop-shadow-[0_0_8px_rgba(239,68,68,0.6)]"></i>
+                    <i class="fas fa-heart heart drop-shadow-[0_0_8px_rgba(239,68,68,0.6)]"></i>
+                    <i class="fas fa-heart heart drop-shadow-[0_0_8px_rgba(239,68,68,0.6)]"></i>
+                </div>
+            </div>
+
+            <!-- Score Display -->
+            <div class="flex flex-col gap-1 items-center">
+                <span class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">SCORE</span>
+                <div id="score-text" class="font-mono-space text-xl sm:text-2xl font-bold text-cyan-400 drop-shadow-[0_0_10px_rgba(0,240,255,0.4)]">
+                    0
+                </div>
+            </div>
+
+            <!-- Moves/Flips Display -->
+            <div class="flex flex-col gap-1 items-center hidden sm:flex">
+                <span class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">FLIPS</span>
+                <div id="flips-text" class="font-mono-space text-lg font-semibold text-slate-200">
+                    0
+                </div>
+            </div>
+
+            <!-- Timer Ring & Text -->
+            <div class="flex items-center gap-2.5 bg-slate-900/60 px-3 py-1.5 rounded-xl border border-slate-800">
+                <div class="relative w-9 h-9 flex items-center justify-center">
+                    <svg class="w-full h-full timer-ring" viewBox="0 0 36 36">
+                        <path class="text-slate-800" stroke-width="3.5" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                        <path id="timer-ring-path" class="timer-ring-circle text-cyan-400" stroke-width="3.5" stroke-dasharray="100, 100" stroke-dashoffset="0" stroke-linecap="round" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                    </svg>
+                    <i class="fas fa-clock text-slate-400 text-xs absolute"></i>
+                </div>
+                <div id="timer-text" class="font-mono-space text-lg font-bold text-white min-w-[50px]">01:00</div>
+            </div>
+
         </div>
 
+        <!-- GAME BOARD GRID -->
+        <div id="game-board" class="grid grid-cols-4 gap-2.5 sm:gap-3.5 p-2 sm:p-3 rounded-2xl min-h-[360px] sm:min-h-[420px] bg-slate-900/40 border border-slate-800/80 transition-all">
+        </div>
 
-        <div id="message-box"
-            class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-gray-900 text-white py-2 px-4 rounded-md z-30 opacity-0 transition-opacity duration-500">
+        <!-- FLOATING COMBO / NOTIFICATION MESSAGE BOX -->
+        <div id="message-box" class="fixed top-24 left-1/2 -translate-x-1/2 bg-slate-900/90 text-white font-bold px-5 py-2.5 rounded-full border border-cyan-500/50 shadow-[0_0_20px_rgba(0,240,255,0.4)] z-50 pointer-events-none opacity-0 transition-all duration-300 flex items-center gap-2">
+            <i class="fas fa-bolt text-amber-400"></i>
+            <span id="message-text">Match Found!</span>
+        </div>
+
+        <!-- OVERLAY: START GAME SCREEN -->
+        <div id="game-start-screen" class="absolute inset-0 bg-slate-950/95 backdrop-blur-xl z-30 flex flex-col justify-center items-center p-6 rounded-3xl transition-all duration-500 text-center">
+            
+            <div class="w-16 h-16 rounded-2xl bg-gradient-to-tr from-cyan-500 to-purple-600 flex items-center justify-center shadow-xl shadow-cyan-500/30 mb-4 animate-bounce">
+                <i class="fas fa-shapes text-3xl text-white"></i>
+            </div>
+
+            <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight mb-2 text-white">
+                MEMORY <span class="text-gradient-cyan">ARCHITECT</span>
+            </h2>
+            <p class="text-slate-300 text-sm sm:text-base max-w-xs sm:max-w-sm mb-6">
+                Flip the tiles, uncover tech stacks, and match identical pairs before time runs out!
+            </p>
+
+            <!-- Difficulty Selector -->
+            <div class="mb-6 flex flex-col items-center gap-2">
+                <span class="text-xs font-bold text-slate-400 uppercase tracking-widest">Select Grid Grid</span>
+                <div class="flex gap-2 p-1 bg-slate-900/80 rounded-xl border border-slate-800">
+                    <button class="diff-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition-all" data-grid="4x3">Easy (4x3)</button>
+                    <button class="diff-btn active px-3 py-1.5 rounded-lg text-xs font-semibold bg-cyan-500 text-slate-950 shadow-md transition-all" data-grid="4x4">Medium (4x4)</button>
+                    <button class="diff-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition-all" data-grid="4x5">Hard (4x5)</button>
+                </div>
+            </div>
+
+            <button id="start-btn" class="glass-button px-8 py-3.5 text-lg font-bold rounded-2xl text-white shadow-lg flex items-center gap-3">
+                <span>PLAY GAME</span>
+                <i class="fas fa-play text-xs text-cyan-300"></i>
+            </button>
+
+        </div>
+
+        <!-- OVERLAY: GAME OVER / VICTORY SCREEN -->
+        <div id="game-over-screen" class="absolute inset-0 bg-slate-950/95 backdrop-blur-xl z-30 flex flex-col justify-center items-center p-6 rounded-3xl transition-all duration-500 opacity-0 pointer-events-none text-center">
+            
+            <div id="modal-icon-container" class="w-16 h-16 rounded-2xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center mb-3">
+                <i id="modal-icon" class="fas fa-trophy text-3xl text-amber-400"></i>
+            </div>
+
+            <h2 id="game-over-title" class="text-3xl sm:text-4xl font-extrabold mb-1 text-white">VICTORY!</h2>
+            <p id="game-over-message" class="text-sm sm:text-base text-slate-300 mb-4 max-w-xs">You matched all the tech tiles!</p>
+
+            <!-- Star Rating Display -->
+            <div id="stars-container" class="flex gap-2 text-2xl text-amber-400 mb-5">
+                <i class="fas fa-star drop-shadow-[0_0_10px_rgba(245,158,11,0.8)]"></i>
+                <i class="fas fa-star drop-shadow-[0_0_10px_rgba(245,158,11,0.8)]"></i>
+                <i class="fas fa-star drop-shadow-[0_0_10px_rgba(245,158,11,0.8)]"></i>
+            </div>
+
+            <!-- Stats Recap Grid -->
+            <div class="grid grid-cols-3 gap-3 w-full max-w-xs bg-slate-900/80 p-3 rounded-xl border border-slate-800 mb-6 text-xs">
+                <div class="flex flex-col">
+                    <span class="text-slate-400 font-medium">Final Score</span>
+                    <span id="final-score-val" class="font-mono-space text-sm font-bold text-cyan-400">0</span>
+                </div>
+                <div class="flex flex-col">
+                    <span class="text-slate-400 font-medium">Time Left</span>
+                    <span id="final-time-val" class="font-mono-space text-sm font-bold text-purple-400">0s</span>
+                </div>
+                <div class="flex flex-col">
+                    <span class="text-slate-400 font-medium">Accuracy</span>
+                    <span id="final-acc-val" class="font-mono-space text-sm font-bold text-emerald-400">100%</span>
+                </div>
+            </div>
+
+            <button id="restart-btn" class="glass-button px-8 py-3.5 text-lg font-bold rounded-2xl text-white shadow-lg flex items-center gap-3">
+                <i class="fas fa-redo-alt text-xs text-cyan-300"></i>
+                <span>PLAY AGAIN</span>
+            </button>
+
         </div>
 
     </div>
 
+    <!-- AUDIO ASSETS -->
     <audio id="flip-sound" src="pics/flip-switch-304548.mp3" preload="auto"></audio>
     <audio id="correct-sound" src="pics/correct-356013.mp3" preload="auto"></audio>
     <audio id="wrong-sound" src="pics/wronganswer-37702.mp3" preload="auto"></audio>
     <audio id="gameover-sound" src="pics/gameover-86548.mp3" preload="auto"></audio>
     <audio id="win-sound" src="pics/you-win-sequence-2-183949.mp3" preload="auto"></audio>
 
-
+    <!-- GAME LOGIC SCRIPT -->
     <script>
-        window.onload = function () {
-            var gameBoard = document.getElementById('game-board');
-            var startScreen = document.getElementById('game-start-screen');
-            var gameOverScreen = document.getElementById('game-over-screen');
-            var startBtn = document.getElementById('start-btn');
-            var restartBtn = document.getElementById('restart-btn');
-            var livesContainer = document.getElementById('lives-container');
-            var timerText = document.getElementById('timer-text');
-            var analogTimer = document.getElementById('analog-timer');
-            var messageBox = document.getElementById('message-box');
-            var container = document.querySelector('.container');
-            var gameInfo = document.getElementById('game-info');
-            var flipSound = document.getElementById('flip-sound');
-            var correctSound = document.getElementById('correct-sound');
-            var wrongSound = document.getElementById('wrong-sound');
-            var gameOverSound = document.getElementById('gameover-sound');
-            var winSound = document.getElementById('win-sound');
+        $(document).ready(function () {
+            // DOM Elements
+            const gameBoard = document.getElementById('game-board');
+            const startScreen = document.getElementById('game-start-screen');
+            const gameOverScreen = document.getElementById('game-over-screen');
+            const startBtn = document.getElementById('start-btn');
+            const restartBtn = document.getElementById('restart-btn');
+            const livesContainer = document.getElementById('lives-container');
+            const timerText = document.getElementById('timer-text');
+            const timerRingPath = document.getElementById('timer-ring-path');
+            const scoreText = document.getElementById('score-text');
+            const flipsText = document.getElementById('flips-text');
+            const highScoreText = document.getElementById('high-score-text');
+            const messageBox = document.getElementById('message-box');
+            const messageText = document.getElementById('message-text');
+            const containerPanel = document.querySelector('.glass-panel');
+            const gameInfo = document.getElementById('game-info');
+            const soundBtn = document.getElementById('sound-btn');
+            const soundIcon = document.getElementById('sound-icon');
 
+            // Audio Elements
+            const flipSound = document.getElementById('flip-sound');
+            const correctSound = document.getElementById('correct-sound');
+            const wrongSound = document.getElementById('wrong-sound');
+            const gameOverSound = document.getElementById('gameover-sound');
+            const winSound = document.getElementById('win-sound');
 
+            // Audio Mute State
+            let isMuted = false;
 
-            let lives = 3;
+            function playSound(audio) {
+                if (!isMuted && audio) {
+                    audio.currentTime = 0;
+                    audio.play().catch(e => console.log('Audio autoplay prevented:', e));
+                }
+            }
+
+            soundBtn.addEventListener('click', () => {
+                isMuted = !isMuted;
+                if (isMuted) {
+                    soundIcon.className = 'fas fa-volume-mute text-red-400';
+                    soundBtn.classList.add('border-red-500/40');
+                } else {
+                    soundIcon.className = 'fas fa-volume-up text-cyan-400';
+                    soundBtn.classList.remove('border-red-500/40');
+                }
+            });
+
+            // High Score System
+            let highScore = parseInt(localStorage.getItem('iste_tile_highscore') || '0');
+            highScoreText.textContent = highScore;
+
+            // Game Settings & State
+            let currentGrid = '4x4'; // '4x3', '4x4', '4x5'
+            let totalPairs = 8;
+            let lives = 5;
+            let maxLives = 5;
             let time = 60;
+            let maxTime = 60;
             let timerInterval;
             let isFlipping = false;
             let matchedPairs = 0;
             let firstCard = null;
             let secondCard = null;
+            let score = 0;
+            let flips = 0;
+            let comboCount = 0;
+            let totalClicks = 0;
 
+            // Difficulty buttons selection
+            $('.diff-btn').on('click', function () {
+                $('.diff-btn').removeClass('active bg-cyan-500 text-slate-950 shadow-md').addClass('text-slate-400');
+                $(this).addClass('active bg-cyan-500 text-slate-950 shadow-md').removeClass('text-slate-400');
+                currentGrid = $(this).data('grid');
+            });
 
-            const emojis = [
-                '<i class="fa-brands fa-node-js"></i>', '<i class="fa-brands fa-square-github"></i>', '<i class="fa-brands fa-square-facebook"></i>', '<i class="fa-brands fa-square-instagram"></i>', '<i class="fa-brands fa-square-x-twitter"></i>', '<i class="fa-brands fa-java"></i>', '<i class="fa-brands fa-python"></i>', '<i class="fa-brands fa-react"></i>'
+            // Tech Stack Icons Pool
+            const iconPool = [
+                '<i class="fa-brands fa-node-js text-emerald-400 drop-shadow-[0_0_10px_rgba(16,185,129,0.5)]"></i>',
+                '<i class="fa-brands fa-square-github text-purple-300 drop-shadow-[0_0_10px_rgba(216,180,254,0.5)]"></i>',
+                '<i class="fa-brands fa-square-facebook text-blue-500 drop-shadow-[0_0_10px_rgba(59,130,246,0.5)]"></i>',
+                '<i class="fa-brands fa-square-instagram text-pink-500 drop-shadow-[0_0_10px_rgba(236,72,153,0.5)]"></i>',
+                '<i class="fa-brands fa-square-x-twitter text-sky-400 drop-shadow-[0_0_10px_rgba(56,189,248,0.5)]"></i>',
+                '<i class="fa-brands fa-java text-amber-500 drop-shadow-[0_0_10px_rgba(245,158,11,0.5)]"></i>',
+                '<i class="fa-brands fa-python text-yellow-400 drop-shadow-[0_0_10px_rgba(250,204,21,0.5)]"></i>',
+                '<i class="fa-brands fa-react text-cyan-400 drop-shadow-[0_0_10px_rgba(6,182,212,0.5)]"></i>',
+                '<i class="fa-brands fa-docker text-blue-400 drop-shadow-[0_0_10px_rgba(96,165,250,0.5)]"></i>',
+                '<i class="fa-brands fa-vuejs text-emerald-400 drop-shadow-[0_0_10px_rgba(52,211,153,0.5)]"></i>',
+                '<i class="fa-brands fa-html5 text-orange-500 drop-shadow-[0_0_10px_rgba(249,115,22,0.5)]"></i>',
+                '<i class="fa-brands fa-css3-alt text-blue-600 drop-shadow-[0_0_10px_rgba(37,99,235,0.5)]"></i>'
             ];
 
+            function configureDifficulty() {
+                if (currentGrid === '4x3') {
+                    totalPairs = 6;
+                    maxTime = 60;
+                    gameBoard.className = "grid grid-cols-3 sm:grid-cols-4 gap-2.5 sm:gap-3.5 p-2 sm:p-3 rounded-2xl min-h-[360px] sm:min-h-[420px] bg-slate-900/40 border border-slate-800/80 transition-all";
+                } else if (currentGrid === '4x5') {
+                    totalPairs = 10;
+                    maxTime = 75;
+                    gameBoard.className = "grid grid-cols-4 sm:grid-cols-5 gap-2 sm:gap-3 p-2 sm:p-3 rounded-2xl min-h-[360px] sm:min-h-[420px] bg-slate-900/40 border border-slate-800/80 transition-all";
+                } else {
+                    totalPairs = 8;
+                    maxTime = 60;
+                    gameBoard.className = "grid grid-cols-4 gap-2.5 sm:gap-3.5 p-2 sm:p-3 rounded-2xl min-h-[360px] sm:min-h-[420px] bg-slate-900/40 border border-slate-800/80 transition-all";
+                }
+                time = maxTime;
+            }
 
             function createTiles() {
+                const selectedIcons = iconPool.slice(0, totalPairs);
+                const tileIcons = [...selectedIcons, ...selectedIcons];
 
-                const tileEmojis = [...emojis, ...emojis];
-
-
-                for (let i = tileEmojis.length - 1; i > 0; i--) {
+                // Shuffle tiles
+                for (let i = tileIcons.length - 1; i > 0; i--) {
                     const j = Math.floor(Math.random() * (i + 1));
-                    [tileEmojis[i], tileEmojis[j]] = [tileEmojis[j], tileEmojis[i]];
+                    [tileIcons[i], tileIcons[j]] = [tileIcons[j], tileIcons[i]];
                 }
 
-
-                tileEmojis.forEach(emoji => {
+                gameBoard.innerHTML = '';
+                tileIcons.forEach((icon, idx) => {
                     const card = document.createElement('div');
-                    card.classList.add('tile-card', 'h-24', 'w-full', 'bg-blue-500', 'rounded-lg', 'flex', 'items-center', 'justify-center', 'text-4xl', 'cursor-pointer', 'shadow-md', 'transition-transform', 'duration-500');
-                    card.dataset.emoji = emoji;
-
+                    card.classList.add('tile-card', 'cursor-pointer');
+                    card.dataset.icon = icon;
+                    card.dataset.index = idx;
 
                     card.innerHTML = `
-  <div class="tile-card-inner">
-    <div class="card-face card-front" ></div>
-    <div class="card-face card-back">${emoji}</div>
-  </div>
-`;
-
+                        <div class="tile-card-inner">
+                            <div class="card-face card-front">
+                                <img src="pics/istelogo.jpg" alt="ISTE Logo" class="card-front-img rounded-lg">
+                            </div>
+                            <div class="card-face card-back">
+                                ${icon}
+                            </div>
+                        </div>
+                    `;
 
                     card.addEventListener('click', handleTileClick);
-                    if (gameBoard) {
-                        gameBoard.appendChild(card);
-                    }
-                });
-                $(".tile-card").css({
-                    "font-family": "'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif"
+                    gameBoard.appendChild(card);
                 });
             }
 
-            function showMessage(msg) {
-                if (messageBox) {
-                    messageBox.textContent = msg;
-                    messageBox.classList.add('opacity-100');
+            function showMessage(msg, isCombo = false) {
+                if (messageBox && messageText) {
+                    messageText.textContent = msg;
+                    if (isCombo) {
+                        messageBox.className = "fixed top-24 left-1/2 -translate-x-1/2 bg-gradient-to-r from-amber-500 to-pink-500 text-white font-extrabold px-6 py-3 rounded-full border border-yellow-300 shadow-[0_0_30px_rgba(245,158,11,0.8)] z-50 pointer-events-none opacity-100 scale-110 transition-all duration-300 flex items-center gap-2";
+                    } else {
+                        messageBox.className = "fixed top-24 left-1/2 -translate-x-1/2 bg-slate-900/90 text-white font-bold px-5 py-2.5 rounded-full border border-cyan-500/50 shadow-[0_0_20px_rgba(0,240,255,0.4)] z-50 pointer-events-none opacity-100 transition-all duration-300 flex items-center gap-2";
+                    }
+
                     setTimeout(() => {
-                        messageBox.classList.remove('opacity-100');
-                    }, 1500);
+                        messageBox.classList.remove('opacity-100', 'scale-110');
+                        messageBox.classList.add('opacity-0');
+                    }, 1400);
                 }
             }
-
 
             function handleTileClick(event) {
                 const clickedCard = event.currentTarget;
 
-                if (isFlipping || clickedCard.classList.contains('is-flipped')) {
+                if (isFlipping || clickedCard.classList.contains('is-flipped') || clickedCard.classList.contains('matched')) {
                     return;
                 }
                 if (clickedCard === firstCard) return;
 
                 clickedCard.classList.add('is-flipped');
-                flipSound.currentTime = 0;
-                flipSound.play();
+                playSound(flipSound);
+
+                flips++;
+                flipsText.textContent = flips;
+
                 if (!firstCard) {
                     firstCard = clickedCard;
                 } else {
                     secondCard = clickedCard;
                     isFlipping = true;
-                    setTimeout(checkForMatch, 800);
+                    setTimeout(checkForMatch, 600);
                 }
             }
-
 
             function checkForMatch() {
                 if (!firstCard || !secondCard) return;
 
-                const isMatch = firstCard.dataset.emoji === secondCard.dataset.emoji;
+                const isMatch = firstCard.dataset.icon === secondCard.dataset.icon;
 
                 if (isMatch) {
-
-                    firstCard.classList.add('fade-out');
-                    secondCard.classList.add('fade-out');
+                    firstCard.classList.add('matched');
+                    secondCard.classList.add('matched');
 
                     firstCard.removeEventListener('click', handleTileClick);
                     secondCard.removeEventListener('click', handleTileClick);
 
                     matchedPairs++;
-                    showMessage('Match found!');
-                    correctSound.currentTime = 0;
-                    correctSound.play();
+                    comboCount++;
 
+                    // Point calculation with combo multiplier
+                    const basePoints = 100;
+                    const points = basePoints * comboCount;
+                    score += points;
+                    scoreText.textContent = score;
 
-                    if (matchedPairs === emojis.length) {
-                        clearInterval(timerInterval);
-                        showGameOver('You win!');
+                    if (score > highScore) {
+                        highScore = score;
+                        highScoreText.textContent = highScore;
+                        localStorage.setItem('iste_tile_highscore', highScore.toString());
                     }
+
+                    // FX: Particle spark explosion at card locations
+                    const rect1 = firstCard.getBoundingClientRect();
+                    const rect2 = secondCard.getBoundingClientRect();
+                    spawnMatchSparks(rect1.left + rect1.width / 2, rect1.top + rect1.height / 2);
+                    spawnMatchSparks(rect2.left + rect2.width / 2, rect2.top + rect2.height / 2);
+
+                    if (comboCount > 1) {
+                        showMessage(`🔥 ${comboCount}x COMBO! +${points} PTS`, true);
+                    } else {
+                        showMessage(`Matched! +${points} PTS`);
+                    }
+
+                    playSound(correctSound);
+
+                    if (matchedPairs === totalPairs) {
+                        clearInterval(timerInterval);
+                        setTimeout(() => showGameOver(true), 600);
+                    }
+
                     firstCard = null;
                     secondCard = null;
                     isFlipping = false;
                 } else {
+                    comboCount = 0; // Reset combo multiplier
                     firstCard.classList.add('wrong');
                     secondCard.classList.add('wrong');
-                    wrongSound.currentTime = 0;
-                    wrongSound.play();
+                    playSound(wrongSound);
 
                     setTimeout(() => {
-                        firstCard.classList.remove('wrong', 'is-flipped');
-                        secondCard.classList.remove('wrong', 'is-flipped');
+                        if (firstCard) firstCard.classList.remove('wrong', 'is-flipped');
+                        if (secondCard) secondCard.classList.remove('wrong', 'is-flipped');
 
                         firstCard = null;
                         secondCard = null;
                         isFlipping = false;
-                    }, 800);
+                    }, 700);
 
                     lives--;
                     updateLivesDisplay();
-                    showMessage('Wrong!');
+                    showMessage('Try Again!');
 
-
-
-                }
-
-
-                if (lives <= 0) {
-                    clearInterval(timerInterval);
-                    showGameOver('You lose!');
+                    if (lives <= 0) {
+                        clearInterval(timerInterval);
+                        setTimeout(() => showGameOver(false), 700);
+                    }
                 }
             }
 
-            // Update the lives display (heart icons)
             function updateLivesDisplay() {
                 if (livesContainer) {
                     const hearts = livesContainer.querySelectorAll('.heart');
                     hearts.forEach((heart, index) => {
-                        if (heart) {
-                            if (index >= lives) {
-                                heart.classList.add('heart-lost', 'text-gray-500');
-                            } else {
-                                heart.classList.remove('heart-lost', 'text-gray-500');
-                            }
+                        if (index >= lives) {
+                            heart.classList.add('heart-lost');
+                        } else {
+                            heart.classList.remove('heart-lost');
                         }
                     });
                 }
@@ -459,10 +744,16 @@
                     timerText.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
                 }
 
-                const percentage = (time / 60) * 100;
-                const timerColor = container && container.classList.contains('emergency-border') ? 'var(--red)' : 'var(--light-blue)';
-                if (analogTimer) {
-                    analogTimer.style.background = `conic-gradient(${timerColor} ${percentage}%, transparent ${percentage}%)`;
+                // SVG Circular Progress offset logic
+                const percentage = (time / maxTime);
+                const strokeDashoffset = 100 - (percentage * 100);
+                if (timerRingPath) {
+                    timerRingPath.style.strokeDashoffset = strokeDashoffset;
+                    if (time <= 15) {
+                        timerRingPath.setAttribute('class', 'timer-ring-circle text-red-500');
+                    } else {
+                        timerRingPath.setAttribute('class', 'timer-ring-circle text-cyan-400');
+                    }
                 }
             }
 
@@ -471,103 +762,270 @@
                 updateTimerDisplay();
 
                 if (time <= 15) {
-                    if (container) container.classList.add('emergency-border');
-                    if (gameInfo) gameInfo.classList.add('emergency-border');
-                    if (gameBoard) gameBoard.classList.add('emergency-border');
-                    if (analogTimer) analogTimer.classList.add('emergency-border');
+                    if (containerPanel) containerPanel.classList.add('emergency-glow');
                     if (timerText) timerText.classList.add('text-red-500');
                 } else {
-                    if (container) container.classList.remove('emergency-border');
-                    if (gameInfo) gameInfo.classList.remove('emergency-border');
-                    if (gameBoard) gameBoard.classList.remove('emergency-border');
-                    if (analogTimer) analogTimer.classList.remove('emergency-border');
+                    if (containerPanel) containerPanel.classList.remove('emergency-glow');
                     if (timerText) timerText.classList.remove('text-red-500');
                 }
 
                 if (time <= 0) {
                     clearInterval(timerInterval);
-                    showGameOver('Time\'s up!');
+                    showGameOver(false, "Time's up!");
                 }
             }
-
 
             function startTimer() {
                 clearInterval(timerInterval);
                 timerInterval = setInterval(countdown, 1000);
             }
 
-
-            function showGameOver(message) {
+            function showGameOver(isWin, customMsg) {
                 if (gameOverScreen) {
                     gameOverScreen.classList.remove('opacity-0', 'pointer-events-none');
                 }
-                const gameOverMessage = document.getElementById('game-over-message');
-                if (gameOverMessage) {
-                    gameOverMessage.textContent = message;
-                }
 
-                if (message.includes('win')) {
-                    winSound.currentTime = 0;
-                    winSound.play();
+                const gameOverTitle = document.getElementById('game-over-title');
+                const gameOverMessage = document.getElementById('game-over-message');
+                const modalIcon = document.getElementById('modal-icon');
+                const modalIconContainer = document.getElementById('modal-icon-container');
+                const starsContainer = document.getElementById('stars-container');
+
+                document.getElementById('final-score-val').textContent = score;
+                document.getElementById('final-time-val').textContent = `${time}s`;
+
+                const accuracy = flips > 0 ? Math.round((matchedPairs * 2 / flips) * 100) : 100;
+                document.getElementById('final-acc-val').textContent = `${accuracy}%`;
+
+                if (isWin) {
+                    gameOverTitle.textContent = "VICTORY!";
+                    gameOverTitle.className = "text-3xl sm:text-4xl font-extrabold mb-1 text-gradient-gold";
+                    gameOverMessage.textContent = customMsg || "Outstanding! You matched all pairs in record time.";
+
+                    modalIcon.className = "fas fa-trophy text-3xl text-amber-400";
+                    modalIconContainer.className = "w-16 h-16 rounded-2xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center mb-3 animate-pulse";
+
+                    // Calculate Star Rating (1 to 3 stars)
+                    let starsCount = 1;
+                    if (lives >= 4 && time >= maxTime * 0.4) starsCount = 3;
+                    else if (lives >= 2 && time >= maxTime * 0.2) starsCount = 2;
+
+                    starsContainer.innerHTML = '';
+                    for (let i = 0; i < 3; i++) {
+                        if (i < starsCount) {
+                            starsContainer.innerHTML += `<i class="fas fa-star text-amber-400 drop-shadow-[0_0_10px_rgba(245,158,11,0.8)] animate-bounce" style="animation-delay:${i * 0.15}s"></i>`;
+                        } else {
+                            starsContainer.innerHTML += `<i class="far fa-star text-slate-600"></i>`;
+                        }
+                    }
+
+                    playSound(winSound);
+                    triggerConfetti();
                 } else {
-                    gameOverSound.currentTime = 0;
-                    gameOverSound.play();
+                    gameOverTitle.textContent = "GAME OVER";
+                    gameOverTitle.className = "text-3xl sm:text-4xl font-extrabold mb-1 text-red-500";
+                    gameOverMessage.textContent = customMsg || "Don't give up! Try again to beat your high score.";
+
+                    modalIcon.className = "fas fa-skull text-3xl text-red-400";
+                    modalIconContainer.className = "w-16 h-16 rounded-2xl bg-red-500/20 border border-red-500/40 flex items-center justify-center mb-3";
+
+                    starsContainer.innerHTML = `
+                        <i class="far fa-star text-slate-700"></i>
+                        <i class="far fa-star text-slate-700"></i>
+                        <i class="far fa-star text-slate-700"></i>
+                    `;
+
+                    playSound(gameOverSound);
                 }
             }
 
-            function showAndHideTiles() {
+            function showAndHideTilesPreview() {
                 const tiles = document.querySelectorAll('.tile-card');
-
                 tiles.forEach(tile => tile.classList.add('is-flipped'));
-
 
                 setTimeout(() => {
                     tiles.forEach(tile => tile.classList.remove('is-flipped'));
-                    startTimer(); //
-                }, 3000);
+                    startTimer();
+                }, 2800);
             }
 
-
             function startGame() {
-                lives = 5;
-                time = 60;
+                configureDifficulty();
+                lives = maxLives;
                 isFlipping = false;
                 matchedPairs = 0;
                 firstCard = null;
                 secondCard = null;
+                score = 0;
+                flips = 0;
+                comboCount = 0;
 
+                scoreText.textContent = '0';
+                flipsText.textContent = '0';
 
-                if (gameBoard) {
-                    gameBoard.innerHTML = '';
-                }
+                if (containerPanel) containerPanel.classList.remove('emergency-glow');
+                if (timerText) timerText.classList.remove('text-red-500');
+
                 createTiles();
-
 
                 if (startScreen) startScreen.classList.add('opacity-0', 'pointer-events-none');
                 if (gameOverScreen) gameOverScreen.classList.add('opacity-0', 'pointer-events-none');
 
-
-                if (container) container.classList.remove('emergency-border');
-                if (gameInfo) gameInfo.classList.remove('emergency-border');
-                if (gameBoard) gameBoard.classList.remove('emergency-border');
-                if (analogTimer) analogTimer.classList.remove('emergency-border');
-                if (timerText) timerText.classList.remove('text-red-500');
-
                 updateLivesDisplay();
                 updateTimerDisplay();
 
-
-                showAndHideTiles();
+                showAndHideTilesPreview();
             }
-
 
             if (startBtn) startBtn.addEventListener('click', startGame);
             if (restartBtn) restartBtn.addEventListener('click', startGame);
 
+            // Initial setup
             updateLivesDisplay();
             updateTimerDisplay();
-        }
 
+            // ==========================================
+            // BACKGROUND & PARTICLES CANVAS ENGINE
+            // ==========================================
+            const bgCanvas = document.getElementById('bg-canvas');
+            const bgCtx = bgCanvas.getContext('2d');
+            const fxCanvas = document.getElementById('fx-canvas');
+            const fxCtx = fxCanvas.getContext('2d');
+
+            function resizeCanvases() {
+                bgCanvas.width = fxCanvas.width = window.innerWidth;
+                bgCanvas.height = fxCanvas.height = window.innerHeight;
+            }
+            window.addEventListener('resize', resizeCanvases);
+            resizeCanvases();
+
+            // Floating background nodes
+            const bgNodes = [];
+            const nodeCount = Math.min(45, Math.floor(window.innerWidth / 30));
+            for (let i = 0; i < nodeCount; i++) {
+                bgNodes.push({
+                    x: Math.random() * window.innerWidth,
+                    y: Math.random() * window.innerHeight,
+                    vx: (Math.random() - 0.5) * 0.6,
+                    vy: (Math.random() - 0.5) * 0.6,
+                    radius: Math.random() * 2 + 1,
+                    color: Math.random() > 0.5 ? 'rgba(0, 240, 255, ' : 'rgba(139, 92, 246, ',
+                    alpha: Math.random() * 0.5 + 0.2
+                });
+            }
+
+            function renderBg() {
+                bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+
+                // Draw connecting lines
+                for (let i = 0; i < bgNodes.length; i++) {
+                    for (let j = i + 1; j < bgNodes.length; j++) {
+                        const dx = bgNodes[i].x - bgNodes[j].x;
+                        const dy = bgNodes[i].y - bgNodes[j].y;
+                        const dist = Math.sqrt(dx * dx + dy * dy);
+
+                        if (dist < 130) {
+                            bgCtx.beginPath();
+                            bgCtx.strokeStyle = `rgba(0, 240, 255, ${0.15 * (1 - dist / 130)})`;
+                            bgCtx.lineWidth = 0.8;
+                            bgCtx.moveTo(bgNodes[i].x, bgNodes[i].y);
+                            bgCtx.lineTo(bgNodes[j].x, bgNodes[j].y);
+                            bgCtx.stroke();
+                        }
+                    }
+                }
+
+                // Update & draw nodes
+                bgNodes.forEach(node => {
+                    node.x += node.vx;
+                    node.y += node.vy;
+
+                    if (node.x < 0 || node.x > bgCanvas.width) node.vx *= -1;
+                    if (node.y < 0 || node.y > bgCanvas.height) node.vy *= -1;
+
+                    bgCtx.beginPath();
+                    bgCtx.arc(node.x, node.y, node.radius, 0, Math.PI * 2);
+                    bgCtx.fillStyle = node.color + node.alpha + ')';
+                    bgCtx.shadowBlur = 10;
+                    bgCtx.shadowColor = node.color + '0.8)';
+                    bgCtx.fill();
+                    bgCtx.shadowBlur = 0;
+                });
+
+                requestAnimationFrame(renderBg);
+            }
+            renderBg();
+
+            // FX Particles Engine
+            const fxParticles = [];
+
+            function spawnMatchSparks(x, y) {
+                const count = 25;
+                const colors = ['#00f0ff', '#8b5cf6', '#ec4899', '#f59e0b', '#ffffff'];
+                for (let i = 0; i < count; i++) {
+                    const angle = Math.random() * Math.PI * 2;
+                    const speed = Math.random() * 6 + 2;
+                    fxParticles.push({
+                        x: x,
+                        y: y,
+                        vx: Math.cos(angle) * speed,
+                        vy: Math.sin(angle) * speed,
+                        radius: Math.random() * 3 + 2,
+                        color: colors[Math.floor(Math.random() * colors.length)],
+                        life: 1,
+                        decay: Math.random() * 0.03 + 0.02
+                    });
+                }
+            }
+
+            function triggerConfetti() {
+                const count = 120;
+                const colors = ['#00f0ff', '#8b5cf6', '#ec4899', '#f59e0b', '#10b981', '#ffffff'];
+                for (let i = 0; i < count; i++) {
+                    fxParticles.push({
+                        x: window.innerWidth / 2 + (Math.random() - 0.5) * 300,
+                        y: window.innerHeight / 2 - 100,
+                        vx: (Math.random() - 0.5) * 12,
+                        vy: Math.random() * -12 - 4,
+                        radius: Math.random() * 5 + 3,
+                        color: colors[Math.floor(Math.random() * colors.length)],
+                        life: 1,
+                        decay: Math.random() * 0.015 + 0.01,
+                        gravity: 0.25
+                    });
+                }
+            }
+
+            function renderFx() {
+                fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+
+                for (let i = fxParticles.length - 1; i >= 0; i--) {
+                    const p = fxParticles[i];
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    if (p.gravity) p.vy += p.gravity;
+                    p.life -= p.decay;
+
+                    if (p.life <= 0) {
+                        fxParticles.splice(i, 1);
+                        continue;
+                    }
+
+                    fxCtx.beginPath();
+                    fxCtx.arc(p.x, p.y, p.radius * p.life, 0, Math.PI * 2);
+                    fxCtx.fillStyle = p.color;
+                    fxCtx.globalAlpha = p.life;
+                    fxCtx.shadowBlur = 12;
+                    fxCtx.shadowColor = p.color;
+                    fxCtx.fill();
+                    fxCtx.shadowBlur = 0;
+                    fxCtx.globalAlpha = 1;
+                }
+
+                requestAnimationFrame(renderFx);
+            }
+            renderFx();
+        });
     </script>
 </body>
 
