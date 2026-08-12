@@ -157,6 +157,15 @@ export default function App() {
     const clickTarget = e?.currentTarget;
     const clickRect = clickTarget ? clickTarget.getBoundingClientRect() : null;
 
+    // Trigger immediate click shockwave effect at tile position
+    if (clickRect && fxRef.current) {
+      fxRef.current.spawnClickShockwave(
+        clickRect.left + clickRect.width / 2,
+        clickRect.top + clickRect.height / 2,
+        clickedCard.color || '#00f0ff'
+      );
+    }
+
     playSound('flip');
     setFlips((prev) => prev + 1);
 
@@ -214,7 +223,7 @@ export default function App() {
             return nextCombo;
           });
 
-          // Spawn particle sparks at click coordinates
+          // Spawn match spark burst
           if (clickRect && fxRef.current) {
             fxRef.current.spawnMatchSparks(
               clickRect.left + clickRect.width / 2,
